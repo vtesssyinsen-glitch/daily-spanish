@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiarioEspañol | 每日西班牙语情境对话</title>
+  <meta name="description" content="每天一个西班牙语日常场景，支持真人发音跟读与 AI 语音角色扮演对话练习。">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Background decorative glows -->
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">🇪🇸</span>
+        <div class="logo-text">
+          <h1>DiarioEspañol</h1>
+          <p>每日西班牙语日常情境</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-show-scenarios" class="btn btn-secondary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          <span>情境库</span>
+        </button>
+
+        <div class="speech-settings-trigger" id="settings-trigger">
+          <button class="btn btn-icon" title="语音设置">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+          <div class="speech-settings-dropdown" id="settings-dropdown">
+            <h4>语音合成 (TTS) 设置</h4>
+            <div class="setting-item">
+              <label for="select-voice">发音人:</label>
+              <select id="select-voice" class="form-control"></select>
+            </div>
+            <div class="setting-item">
+              <label for="range-rate">语速: <span id="rate-value">1.0</span>x</label>
+              <input type="range" id="range-rate" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <div class="setting-item">
+              <label for="toggle-auto-tts">AI 发言后自动发音</label>
+              <input type="checkbox" id="toggle-auto-tts" checked>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="app-main">
+      
+      <!-- Left Column: Scenario & Vocabulary Info -->
+      <section class="info-section">
+        <!-- Daily Indicator -->
+        <div class="daily-badge" id="daily-badge">
+          <span class="pulse-dot"></span>
+          <span id="txt-day-indicator">今日推荐场景</span>
+        </div>
+
+        <!-- Scenario Intro Card -->
+        <div class="card glass scenario-intro-card">
+          <div class="scenario-meta">
+            <span class="role-badge user-role" id="badge-user-role">Cliente</span>
+            <span class="vs-text">VS</span>
+            <span class="role-badge ai-role" id="badge-ai-role">Camarero</span>
+          </div>
+          <h2 id="scenario-title" class="title-es">Cargando...</h2>
+          <h3 id="scenario-title-cn" class="title-cn">加载中...</h3>
+          <p id="scenario-desc" class="desc-text"></p>
+        </div>
+
+        <!-- Vocabulary list Card -->
+        <div class="card glass vocab-card">
+          <div class="card-header">
+            <h3>🔑 场景关键词汇</h3>
+            <span class="card-subtitle">点击喇叭图标听发音</span>
+          </div>
+          <div class="vocab-list" id="vocab-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Interactive Dialog Chat -->
+      <section class="dialog-section">
+        <div class="card glass dialog-card">
+          <!-- Dialog Header -->
+          <div class="dialog-card-header">
+            <div class="active-partner">
+              <div class="avatar">🤖</div>
+              <div>
+                <h4 id="txt-partner-name">Camarero</h4>
+                <p class="status-online">正在对话...</p>
+              </div>
+            </div>
+            <div class="dialog-actions">
+              <button id="btn-restart-dialog" class="btn-circle-secondary" title="重新开始对话">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Message History -->
+          <div class="dialog-history" id="dialog-history">
+            <!-- Chat bubbles populate here -->
+          </div>
+
+          <!-- Dialogue Progress Bar -->
+          <div class="progress-container">
+            <div class="progress-bar" id="dialog-progress"></div>
+          </div>
+
+          <!-- Interactive Action Panel -->
+          <div class="action-panel">
+            
+            <!-- Step 1: Show options for user -->
+            <div class="options-container" id="options-container">
+              <!-- Dynamically populated options buttons -->
+            </div>
+
+            <!-- Step 2: Speech feedback & mic button -->
+            <div class="speech-controls-container" id="speech-controls-container" style="display: none;">
+              
+              <!-- Pronunciation Score & Recognized text -->
+              <div class="speech-feedback" id="speech-feedback">
+                <p class="feedback-prompt">请点击下方麦克风并朗读选中的句子：</p>
+                <div class="selected-target-text" id="selected-target-text"></div>
+                
+                <!-- Matching results -->
+                <div class="recognition-result-box" id="recognition-result-box" style="display: none;">
+                  <p class="recognized-label">识别到的文本:</p>
+                  <p class="recognized-text" id="txt-recognized">...</p>
+                  <div class="score-badge" id="score-badge">90%</div>
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="speech-actions">
+                <button id="btn-back-to-options" class="btn btn-secondary btn-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                  重新选择
+                </button>
+
+                <div class="mic-button-wrapper">
+                  <button id="btn-mic" class="btn-mic">
+                    <svg class="icon-mic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                    <div class="pulse-ring"></div>
+                  </button>
+                  <span id="txt-mic-status" class="mic-status-label">点按说话</span>
+                </div>
+
+                <button id="btn-skip-speech" class="btn btn-secondary btn-sm" title="直接发送该回答">
+                  <span>文字发送</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Scenarios Modal (情境选择抽屉/弹窗) -->
+  <div class="modal" id="scenarios-modal">
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2>📚 情境练习库</h2>
+        <button id="btn-close-scenarios" class="btn-close">&times;</button>
+      </div>
+      <p class="modal-intro">你可以练习今天推荐的场景，或者手动选择以下任何日常情境进行挑战：</p>
+      
+      <div class="scenarios-grid" id="scenarios-grid">
+        <!-- Dynamically populated scenario cards -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="scenarios.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
